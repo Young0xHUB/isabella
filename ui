@@ -3724,23 +3724,28 @@ local function createLibrary()
                             limitX, limitY = view.X, view.Y
                             local margin = Window.IsFullscreen and 0 or (IsMobile and 6 or 12)
                             local w, h = math.max(1, limitX - margin * 2), math.max(1, limitY - margin * 2)
-                            local scale = math.min(IsMobile and Config.MobileScale or 1, w / 378, h / 265)
+                            local mobileWidth, mobileHeight = 960, 560
+                            local scale = math.min(1, w / 378, h / 265)
+                            if IsMobile then
+                                local fitWidth = Window.IsFullscreen and w or w * 0.92
+                                scale = math.min(Config.MobileScale, fitWidth / mobileWidth, h / mobileHeight)
+                            end
                             Window._Scale, Zoom.Scale = scale, scale
                             local maxW, maxH = math.floor(w / scale), math.floor(h / scale)
                             width, height = maxW, maxH
                             if not Window.IsFullscreen then
                                 width = math.clamp(
-                                    custom and custom.X or (IsMobile and 960 or 970),
-                                    math.min(760, maxW),
+                                    custom and custom.X or (IsMobile and mobileWidth or 970),
+                                    math.min(IsMobile and 840 or 760, maxW),
                                     maxW
                                 )
                                 height = math.clamp(
                                     custom and custom.Y or (IsMobile and 740 or 680),
-                                    math.min(365, maxH),
+                                    math.min(IsMobile and mobileHeight or 365, maxH),
                                     maxH
                                 )
                             end
-                            Window.Compact = compact or width < 805
+                            Window.Compact = compact or (not IsMobile and width < 805)
                             local side = Window.Compact and 58 or 184
                             local body = width - side
                             header = body < 464 and 96 or 55
@@ -3782,7 +3787,7 @@ local function createLibrary()
                                     0
                                 )
                             end
-                            columns(body < 630 or height < 455)
+                            columns(not IsMobile and (body < 630 or height < 455))
                             if Items.SearchOverlay then
                                 Items.SearchOverlay.Instance.Position = UDim2.new(0, 5, 0, header + 3)
                                 Items.SearchOverlay.Instance.Size = UDim2.new(1, -10, 1, -header - 10)
